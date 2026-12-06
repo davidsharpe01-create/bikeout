@@ -88,6 +88,29 @@ AREAS = [
 ]
 
 
+# Approximate straight-line miles from Hathersage Main Road (S32 1BB),
+# calculated from ONS National Statistics Postcode Lookup centroids.
+DISTANCES = {
+    "North Lees Campsite": 1.00,  # S32 1DY
+    "The Little John Hathersage": 0.15,  # S32 1DD
+    "Base Camp Hathersage": 0.28,  # S32 1EH
+    "The George": 0.16,  # S32 1AD
+    "Bike & Boot Peak District": 2.09,  # S33 0AL
+    "Bulls Head": 5.10,  # S33 8WH
+    "The Castle by Innkeeper’s Collection": 5.12,  # S33 8WG
+    "Travelodge Sheffield Central": 8.73,  # S1 2BQ
+    "Premier Inn Sheffield City Centre (St Mary’s Gate)": 7.91,  # S1 4UP
+    "ibis Sheffield City": 8.68,  # S1 2AR
+    "ibis budget Sheffield Centre St Mary’s Gate": 7.84,  # S1 4LR
+    "Holiday Inn Express Sheffield City Centre": 8.85,  # S1 2AB
+    "Travelodge Chesterfield Town Centre": 11.64,  # S41 7RW
+    "Travelodge Chesterfield": 10.88,  # S41 9BE
+    "Premier Inn Chesterfield Town Centre": 11.32,  # S40 1UJ
+    "Premier Inn Chesterfield North": 11.14,  # S41 7NJ
+    "Garner Hotel Chesterfield North": 15.30,  # S43 4WP
+}
+
+
 def parse_camping_tariff(text):
     # Require the published tariff's year and charging model before using its adult rate.
     required = (
@@ -131,21 +154,24 @@ def render_listings(camping_total, checked, tariff_verified):
         cards = []
         for name, detail, action, url in listings:
             note = ""
+            price_attribute = ""
             status = "Check price and availability"
             if url == CAMPSITE and camping_total is not None:
                 if camping_total > BUDGET and tariff_verified:
                     continue
+                price_attribute = f' data-price="{int(camping_total * 100)}"'
                 note = (
                     f'<p class="stay-tariff">Published tariff: <strong>£{camping_total:.2f} total for two nights</strong> '
                     'with a small tent and no vehicle. '
                     f'Tariff checked {check_date(checked)}. '
                     f'<a href="{TARIFF}">Tariff PDF</a></p>'
                 )
+            distance = DISTANCES[name]
             cards.append(
-                f'          <li class="stay-card" data-stay="{escape(name)}">\n'
+                f'          <li class="stay-card" data-stay="{escape(name)}" data-distance="{distance}"{price_attribute}>\n'
                 '            <div>\n'
                 f'              <h3>{escape(name)}</h3>\n'
-                f'              <p class="stay-meta">{escape(detail)}</p>\n'
+                f'              <p class="stay-meta">{escape(detail)} · {distance:.1f} mi</p>\n'
                 '            </div>\n'
                 '            <div>\n'
                 f'              <p class="stay-status" data-stay-status="{escape(name)}">{status}</p>\n'

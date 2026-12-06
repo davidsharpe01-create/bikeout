@@ -8,6 +8,7 @@
   <link rel="canonical" href="https://www.bikeout.cc/stay/">
   <link rel="stylesheet" href="/assets/fonts.css">
   <link rel="stylesheet" href="/assets/stay.css">
+  <script src="/assets/stay-sort.js" defer></script>
 </head>
 <body class="stay-page">
   <header class="stay-header">
@@ -28,14 +29,24 @@
       </div>
     </section>
     <div class="stay-wrap stay-list">
+      <div class="stay-sort" hidden>
+        <label for="stay-sort">Sort accommodation</label>
+        <select id="stay-sort">
+          <option value="area">By area</option>
+          <option value="price">Price, lowest first</option>
+          <option value="distance">Distance, nearest first</option>
+        </select>
+        <p>Distances are approximate straight-line miles from Hathersage village centre.</p>
+      </div>
+      <ul id="stay-sorted" class="stay-cards" aria-label="Sorted accommodation" hidden></ul>
       <!-- listings:start -->
       <section class="stay-section" id="peak-district">
         <h2>Hathersage &amp; nearby</h2>
         <ul class="stay-cards">
-          <li class="stay-card" data-stay="North Lees Campsite">
+          <li class="stay-card" data-stay="North Lees Campsite" data-distance="1.0" data-price="2700">
             <div>
               <h3>North Lees Campsite</h3>
-              <p class="stay-meta">Hathersage · Bring your own tent</p>
+              <p class="stay-meta">Hathersage · Bring your own tent · 1.0 mi</p>
             </div>
             <div>
               <p class="stay-status" data-stay-status="North Lees Campsite">Check price and availability</p>
@@ -43,60 +54,60 @@
             </div>
             <a class="stay-book" href="https://www.peakdistrict.gov.uk/visiting/things-to-do/camping/camping-northlees" aria-label="Book with North Lees — North Lees Campsite">Book</a>
           </li>
-          <li class="stay-card" data-stay="The Little John Hathersage">
+          <li class="stay-card" data-stay="The Little John Hathersage" data-distance="0.15">
             <div>
               <h3>The Little John Hathersage</h3>
-              <p class="stay-meta">Hathersage · Inn</p>
+              <p class="stay-meta">Hathersage · Inn · 0.1 mi</p>
             </div>
             <div>
               <p class="stay-status" data-stay-status="The Little John Hathersage">Check price and availability</p>
             </div>
             <a class="stay-book" href="https://www.booking.com/hotel/gb/the-little-john-amp-cottages.en-gb.html?checkin=2027-07-23&amp;checkout=2027-07-25&amp;group_adults=1&amp;group_children=0&amp;no_rooms=1&amp;selected_currency=GBP" aria-label="View on Booking.com — The Little John Hathersage">Book</a>
           </li>
-          <li class="stay-card" data-stay="Base Camp Hathersage">
+          <li class="stay-card" data-stay="Base Camp Hathersage" data-distance="0.28">
             <div>
               <h3>Base Camp Hathersage</h3>
-              <p class="stay-meta">Hathersage · Hostel</p>
+              <p class="stay-meta">Hathersage · Hostel · 0.3 mi</p>
             </div>
             <div>
               <p class="stay-status" data-stay-status="Base Camp Hathersage">Check price and availability</p>
             </div>
             <a class="stay-book" href="https://www.booking.com/hotel/gb/base-camp-hathersage.en-gb.html?checkin=2027-07-23&amp;checkout=2027-07-25&amp;group_adults=1&amp;group_children=0&amp;no_rooms=1&amp;selected_currency=GBP" aria-label="View on Booking.com — Base Camp Hathersage">Book</a>
           </li>
-          <li class="stay-card" data-stay="The George">
+          <li class="stay-card" data-stay="The George" data-distance="0.16">
             <div>
               <h3>The George</h3>
-              <p class="stay-meta">Hathersage · Hotel</p>
+              <p class="stay-meta">Hathersage · Hotel · 0.2 mi</p>
             </div>
             <div>
               <p class="stay-status" data-stay-status="The George">Check price and availability</p>
             </div>
             <a class="stay-book" href="https://www.booking.com/hotel/gb/georgehotel.en-gb.html?checkin=2027-07-23&amp;checkout=2027-07-25&amp;group_adults=1&amp;group_children=0&amp;no_rooms=1&amp;selected_currency=GBP" aria-label="View on Booking.com — The George">Book</a>
           </li>
-          <li class="stay-card" data-stay="Bike &amp; Boot Peak District">
+          <li class="stay-card" data-stay="Bike &amp; Boot Peak District" data-distance="2.09">
             <div>
               <h3>Bike &amp; Boot Peak District</h3>
-              <p class="stay-meta">Hope Valley · Hotel</p>
+              <p class="stay-meta">Hope Valley · Hotel · 2.1 mi</p>
             </div>
             <div>
               <p class="stay-status" data-stay-status="Bike &amp; Boot Peak District">Check price and availability</p>
             </div>
             <a class="stay-book" href="https://booking.eu.guestline.app/BIKEHOPE/availability?hotel=BIKEHOPE&amp;arrival=2027-07-23&amp;nights=2&amp;adults=1&amp;children=0" aria-label="Book with Bike &amp; Boot — Bike &amp; Boot Peak District">Book</a>
           </li>
-          <li class="stay-card" data-stay="Bulls Head">
+          <li class="stay-card" data-stay="Bulls Head" data-distance="5.1">
             <div>
               <h3>Bulls Head</h3>
-              <p class="stay-meta">Castleton · Inn</p>
+              <p class="stay-meta">Castleton · Inn · 5.1 mi</p>
             </div>
             <div>
               <p class="stay-status" data-stay-status="Bulls Head">Check price and availability</p>
             </div>
             <a class="stay-book" href="https://www.booking.com/hotel/gb/bulls-head-castleton.en-gb.html?checkin=2027-07-23&amp;checkout=2027-07-25&amp;group_adults=1&amp;group_children=0&amp;no_rooms=1&amp;selected_currency=GBP" aria-label="View on Booking.com — Bulls Head">Book</a>
           </li>
-          <li class="stay-card" data-stay="The Castle by Innkeeper’s Collection">
+          <li class="stay-card" data-stay="The Castle by Innkeeper’s Collection" data-distance="5.12">
             <div>
               <h3>The Castle by Innkeeper’s Collection</h3>
-              <p class="stay-meta">Castleton · Inn</p>
+              <p class="stay-meta">Castleton · Inn · 5.1 mi</p>
             </div>
             <div>
               <p class="stay-status" data-stay-status="The Castle by Innkeeper’s Collection">Check price and availability</p>
@@ -108,50 +119,50 @@
       <section class="stay-section" id="sheffield">
         <h2>Sheffield</h2>
         <ul class="stay-cards">
-          <li class="stay-card" data-stay="Travelodge Sheffield Central">
+          <li class="stay-card" data-stay="Travelodge Sheffield Central" data-distance="8.73">
             <div>
               <h3>Travelodge Sheffield Central</h3>
-              <p class="stay-meta">City centre · Hotel</p>
+              <p class="stay-meta">City centre · Hotel · 8.7 mi</p>
             </div>
             <div>
               <p class="stay-status" data-stay-status="Travelodge Sheffield Central">Check price and availability</p>
             </div>
             <a class="stay-book" href="https://www.travelodge.co.uk/hotels/317/Sheffield-Central-hotel?checkIn=23%2F07%2F27&amp;checkOut=25%2F07%2F27&amp;rooms%5B0%5D%5Badults%5D=1&amp;rooms%5B0%5D%5Bchildren%5D=0" aria-label="Book with Travelodge — Travelodge Sheffield Central">Book</a>
           </li>
-          <li class="stay-card" data-stay="Premier Inn Sheffield City Centre (St Mary’s Gate)">
+          <li class="stay-card" data-stay="Premier Inn Sheffield City Centre (St Mary’s Gate)" data-distance="7.91">
             <div>
               <h3>Premier Inn Sheffield City Centre (St Mary’s Gate)</h3>
-              <p class="stay-meta">St Mary’s Gate · Hotel</p>
+              <p class="stay-meta">St Mary’s Gate · Hotel · 7.9 mi</p>
             </div>
             <div>
               <p class="stay-status" data-stay-status="Premier Inn Sheffield City Centre (St Mary’s Gate)">Check price and availability</p>
             </div>
             <a class="stay-book" href="https://www.premierinn.com/gb/en/hotels/england/south-yorkshire/sheffield/sheffield-city-centre-st-marys-gate.html" aria-label="Book with Premier Inn — Premier Inn Sheffield City Centre (St Mary’s Gate)">Book</a>
           </li>
-          <li class="stay-card" data-stay="ibis Sheffield City">
+          <li class="stay-card" data-stay="ibis Sheffield City" data-distance="8.68">
             <div>
               <h3>ibis Sheffield City</h3>
-              <p class="stay-meta">Castlegate · Hotel</p>
+              <p class="stay-meta">Castlegate · Hotel · 8.7 mi</p>
             </div>
             <div>
               <p class="stay-status" data-stay-status="ibis Sheffield City">Check price and availability</p>
             </div>
             <a class="stay-book" href="https://all.accor.com/hotel/2891/index.en.shtml" aria-label="Book with Accor — ibis Sheffield City">Book</a>
           </li>
-          <li class="stay-card" data-stay="ibis budget Sheffield Centre St Mary’s Gate">
+          <li class="stay-card" data-stay="ibis budget Sheffield Centre St Mary’s Gate" data-distance="7.84">
             <div>
               <h3>ibis budget Sheffield Centre St Mary’s Gate</h3>
-              <p class="stay-meta">St Mary’s Gate · Hotel</p>
+              <p class="stay-meta">St Mary’s Gate · Hotel · 7.8 mi</p>
             </div>
             <div>
               <p class="stay-status" data-stay-status="ibis budget Sheffield Centre St Mary’s Gate">Check price and availability</p>
             </div>
             <a class="stay-book" href="https://all.accor.com/hotel/B4D2/index.en.shtml" aria-label="Book with Accor — ibis budget Sheffield Centre St Mary’s Gate">Book</a>
           </li>
-          <li class="stay-card" data-stay="Holiday Inn Express Sheffield City Centre">
+          <li class="stay-card" data-stay="Holiday Inn Express Sheffield City Centre" data-distance="8.85">
             <div>
               <h3>Holiday Inn Express Sheffield City Centre</h3>
-              <p class="stay-meta">Victoria Quays area · Hotel</p>
+              <p class="stay-meta">Victoria Quays area · Hotel · 8.8 mi</p>
             </div>
             <div>
               <p class="stay-status" data-stay-status="Holiday Inn Express Sheffield City Centre">Check price and availability</p>
@@ -163,50 +174,50 @@
       <section class="stay-section" id="chesterfield">
         <h2>Chesterfield</h2>
         <ul class="stay-cards">
-          <li class="stay-card" data-stay="Travelodge Chesterfield Town Centre">
+          <li class="stay-card" data-stay="Travelodge Chesterfield Town Centre" data-distance="11.64">
             <div>
               <h3>Travelodge Chesterfield Town Centre</h3>
-              <p class="stay-meta">Town centre · Hotel</p>
+              <p class="stay-meta">Town centre · Hotel · 11.6 mi</p>
             </div>
             <div>
               <p class="stay-status" data-stay-status="Travelodge Chesterfield Town Centre">Check price and availability</p>
             </div>
             <a class="stay-book" href="https://www.travelodge.co.uk/hotels/732/Chesterfield-Town-Centre-hotel?checkIn=23%2F07%2F27&amp;checkOut=25%2F07%2F27&amp;rooms%5B0%5D%5Badults%5D=1&amp;rooms%5B0%5D%5Bchildren%5D=0" aria-label="Book with Travelodge — Travelodge Chesterfield Town Centre">Book</a>
           </li>
-          <li class="stay-card" data-stay="Travelodge Chesterfield">
+          <li class="stay-card" data-stay="Travelodge Chesterfield" data-distance="10.88">
             <div>
               <h3>Travelodge Chesterfield</h3>
-              <p class="stay-meta">Old Whittington · Hotel</p>
+              <p class="stay-meta">Old Whittington · Hotel · 10.9 mi</p>
             </div>
             <div>
               <p class="stay-status" data-stay-status="Travelodge Chesterfield">Check price and availability</p>
             </div>
             <a class="stay-book" href="https://www.travelodge.co.uk/hotels/121/Chesterfield-hotel?checkIn=23%2F07%2F27&amp;checkOut=25%2F07%2F27&amp;rooms%5B0%5D%5Badults%5D=1&amp;rooms%5B0%5D%5Bchildren%5D=0" aria-label="Book with Travelodge — Travelodge Chesterfield">Book</a>
           </li>
-          <li class="stay-card" data-stay="Premier Inn Chesterfield Town Centre">
+          <li class="stay-card" data-stay="Premier Inn Chesterfield Town Centre" data-distance="11.32">
             <div>
               <h3>Premier Inn Chesterfield Town Centre</h3>
-              <p class="stay-meta">Elder Way · Hotel</p>
+              <p class="stay-meta">Elder Way · Hotel · 11.3 mi</p>
             </div>
             <div>
               <p class="stay-status" data-stay-status="Premier Inn Chesterfield Town Centre">Check price and availability</p>
             </div>
             <a class="stay-book" href="https://www.premierinn.com/gb/en/hotels/england/derbyshire/chesterfield/chesterfield-town-centre.html" aria-label="Book with Premier Inn — Premier Inn Chesterfield Town Centre">Book</a>
           </li>
-          <li class="stay-card" data-stay="Premier Inn Chesterfield North">
+          <li class="stay-card" data-stay="Premier Inn Chesterfield North" data-distance="11.14">
             <div>
               <h3>Premier Inn Chesterfield North</h3>
-              <p class="stay-meta">Tapton Lock · Hotel</p>
+              <p class="stay-meta">Tapton Lock · Hotel · 11.1 mi</p>
             </div>
             <div>
               <p class="stay-status" data-stay-status="Premier Inn Chesterfield North">Check price and availability</p>
             </div>
             <a class="stay-book" href="https://www.premierinn.com/gb/en/hotels/england/derbyshire/chesterfield/chesterfield-north.html" aria-label="Book with Premier Inn — Premier Inn Chesterfield North">Book</a>
           </li>
-          <li class="stay-card" data-stay="Garner Hotel Chesterfield North">
+          <li class="stay-card" data-stay="Garner Hotel Chesterfield North" data-distance="15.3">
             <div>
               <h3>Garner Hotel Chesterfield North</h3>
-              <p class="stay-meta">Barlborough · Hotel</p>
+              <p class="stay-meta">Barlborough · Hotel · 15.3 mi</p>
             </div>
             <div>
               <p class="stay-status" data-stay-status="Garner Hotel Chesterfield North">Check price and availability</p>

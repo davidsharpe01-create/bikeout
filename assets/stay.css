@@ -70,3 +70,8 @@
 
 .stay-intro .stay-contribute { margin-top: 1rem; font-weight: 700; }
 .stay-editor section { margin-block: 2rem; }
+
+.stay-sort { margin: .25rem 0 1.25rem; }
+.stay-sort label { font-weight: 700; margin-right: .55rem; }
+.stay-sort select { font: inherit; padding: .35rem; }
+.stay-sort p { color: #515151; font-size: .88rem; margin: .4rem 0 0; }

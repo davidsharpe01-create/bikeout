@@ -36,11 +36,15 @@ export async function onRequest({ request, env }) {
       if (!stayAreas.includes(data.area) || !link) {
         return json({ error: "Choose an area and enter a valid HTTPS booking link." }, 400);
       }
+      const distance = data.distance ?? null;
+      if (distance !== null && (!Number.isFinite(distance) || distance < 0 || distance > 30)) {
+        return json({ error: "Enter a distance from 0 to 30 miles, or leave it blank." }, 400);
+      }
       const added = await env.STAY_RATES.prepare(
-        `INSERT INTO stays (name, area, booking_url)
-         SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM stays WHERE name = ? COLLATE NOCASE)
+        `INSERT INTO stays (name, area, booking_url, distance_miles)
+         SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM stays WHERE name = ? COLLATE NOCASE)
          RETURNING name, status, price_pence, checked`,
-      ).bind(name, data.area, link, name).first();
+      ).bind(name, data.area, link, distance, name).first();
       if (!added) return json({ error: "That accommodation is already listed. Use the update form below." }, 409);
       return json(added, 201);
     }

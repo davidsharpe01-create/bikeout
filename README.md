@@ -40,3 +40,13 @@ form writes to the `bikeout-stays` Cloudflare D1 database via the
 `STAY_RATES` production binding. The `stays` table stores contributed URLs
 and areas alongside availability checks. Checks older than seven days revert
 to the booking link and unverified status.
+
+The guide can sort all areas by the two-night total or distance from Hathersage.
+Distances for the original listings are approximate straight-line miles from
+Main Road (S32 1BB), calculated from postcode centres in the
+[ONS National Statistics Postcode Lookup, May 2025](https://geoportal.statistics.gov.uk/datasets/077631e063eb4e1ab43575d01381ec33/about),
+via [Postcodes2LatLon](https://github.com/odileeds/Postcodes2LatLon). This data
+contains National Statistics data © Crown copyright and database right 2025
+and Ordnance Survey data © Crown copyright and database right 2025,
+licensed under the Open Government Licence. Visitors can enter an approximate
+distance when adding a listing.

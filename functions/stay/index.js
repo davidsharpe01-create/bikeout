@@ -19,8 +19,12 @@ function contributedRow(row, rate) {
   if (!link || rate?.price_pence > budgetPence) return "";
   const name = escapeHtml(row.name);
   const fullAttribute = rate?.status === "sold_out" ? " data-full" : "";
-  return `<li class="stay-card"${fullAttribute}>
-    <div><h3>${name}</h3><p class="stay-meta">Added by a visitor</p></div>
+  const priceAttribute = hasPrice(rate) ? ` data-price="${rate.price_pence}"` : "";
+  const distance = row.distance_miles;
+  const distanceAttribute = distance == null ? "" : ` data-distance="${distance}"`;
+  const detail = distance == null ? "Added by a visitor" : `${distance.toFixed(1)} mi · Added by a visitor`;
+  return `<li class="stay-card"${fullAttribute}${priceAttribute}${distanceAttribute}>
+    <div><h3>${name}</h3><p class="stay-meta">${detail}</p></div>
     <div><p class="stay-status">${listingStatus(rate)}</p></div>
     <a class="stay-book" href="${escapeHtml(link)}" rel="ugc noreferrer" aria-label="Book ${name}">Book</a>
   </li>`;
@@ -34,7 +38,7 @@ export async function onRequestGet({ next, env }) {
 
   try {
     const { results } = await env.STAY_RATES.prepare(
-      "SELECT name, status, price_pence, checked, area, booking_url FROM stays ORDER BY name",
+      "SELECT name, status, price_pence, checked, area, booking_url, distance_miles FROM stays ORDER BY name",
     ).all();
     const current = new Map(results.filter(({ checked }) => checkIsCurrent(checked)).map(row => [row.name, row]));
     const rewriter = new HTMLRewriter();
@@ -46,8 +50,14 @@ export async function onRequestGet({ next, env }) {
           row.remove();
           return;
         }
-        if (rate.status === "sold_out") row.setAttribute("data-full", "");
-        if (hasPrice(rate)) row.setAttribute("data-priced", "");
+        if (rate.status === "sold_out") {
+          row.setAttribute("data-full", "");
+          row.removeAttribute("data-price");
+        }
+        if (hasPrice(rate)) {
+          row.setAttribute("data-priced", "");
+          row.setAttribute("data-price", String(rate.price_pence));
+        }
       },
     });
     rewriter.on("[data-stay-status]", {

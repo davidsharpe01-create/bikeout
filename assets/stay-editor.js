@@ -60,11 +60,13 @@ add.addEventListener("submit", async event => {
   const button = add.querySelector("button");
   button.disabled = true;
   try {
+    const distance = document.querySelector("#distance");
     const row = await request({
       action: "add",
       name: document.querySelector("#name").value,
       area: document.querySelector("#area").value,
       booking_url: document.querySelector("#booking").value,
+      distance: distance.value ? distance.valueAsNumber : null,
     });
     records.set(row.name, row);
     add.reset();

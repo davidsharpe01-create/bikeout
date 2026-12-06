@@ -35,7 +35,7 @@
 }
 .stay-card h3 { font-size: 1rem; line-height: 1.35; margin: 0; }
 .stay-card p { margin: 0; font-size: .88rem; }
-.stay-meta, .stay-tariff { color: #515151; }
+.stay-meta { color: #515151; }
 .stay-book { font-weight: 700; }
 .stay-card[data-full] {
   background: #fce8e8;
@@ -43,7 +43,6 @@
   padding-inline: .75rem;
 }
 .stay-card[data-full] .stay-status { color: #782628; font-weight: 700; }
-.stay-card[data-priced] .stay-tariff { display: none; }
 .stay-footer { background: #f5f5f5; }
 
 .stay-editor { max-width: 640px; padding-bottom: 2rem; }

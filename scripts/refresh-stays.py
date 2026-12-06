@@ -152,16 +152,13 @@ def render_listings(camping_total, checked):
     for section_id, title, listings in AREAS:
         cards = []
         for name, detail, action, url in listings:
-            note = ""
             price_attribute = ""
             status = "Check price and availability"
             if url == CAMPSITE and camping_total is not None:
                 price_attribute = f' data-price="{int(camping_total * 100)}"'
-                note = (
-                    f'<p class="stay-tariff">Published tariff: <strong>£{camping_total:.2f} total for two nights</strong> '
-                    'with a small tent and no vehicle. '
-                    f'Tariff checked {check_date(checked)}. '
-                    f'<a href="{TARIFF}">Tariff PDF</a></p>'
+                status = (
+                    f'£{camping_total:.2f} total · '
+                    f'<a href="{TARIFF}">Tariff</a> checked {check_date(checked)}'
                 )
             distance = DISTANCES[name]
             locality, accommodation_type = detail.split(" · ", 1)
@@ -174,8 +171,7 @@ def render_listings(camping_total, checked):
                 '            </div>\n'
                 '            <div>\n'
                 f'              <p class="stay-status" data-stay-status="{escape(name)}">{status}</p>\n'
-                + (f'              {note}\n' if note else "")
-                + '            </div>\n'
+                '            </div>\n'
                 + f'            <a class="stay-book" href="{escape(url)}" '
                 f'aria-label="{escape(action + " — " + name)}">Book</a>\n'
                 '          </li>'
@@ -204,8 +200,8 @@ def main():
         camping_total, checked = PUBLISHED_CAMPING_TARIFF
         # Carry the last published tariff and its original check date across outages.
         last_tariff = re.search(
-            r'Published tariff: <strong>£(\d+\.\d{2}) total for two nights</strong>.*?'
-            r'Tariff checked <time datetime="(\d{4}-\d{2}-\d{2})">',
+            r'£(\d+\.\d{2}) total(?: for two nights</strong>.*?Tariff checked|'
+            r' · <a href="[^"]+">Tariff</a> checked) <time datetime="(\d{4}-\d{2}-\d{2})">',
             previous,
         )
         if last_tariff:

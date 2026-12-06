@@ -62,7 +62,6 @@ export async function onRequestGet({ next, env }) {
           row.removeAttribute("data-price");
         }
         if (hasPrice(rate)) {
-          row.setAttribute("data-priced", "");
           row.setAttribute("data-price", String(rate.price_pence));
         }
       },

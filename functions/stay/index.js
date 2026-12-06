@@ -1,7 +1,8 @@
 import { bookingUrl, checkIsCurrent, displayDate, displayPrice, inferAccommodationType, stayAreas } from "../../lib/stay-rates.js";
 
 function escapeHtml(text) {
-  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;").replaceAll("'", "&#x27;");
 }
 
 function hasPrice(rate) {
@@ -42,17 +43,19 @@ export async function onRequestGet({ next, env }) {
       "SELECT name, status, price_pence, checked, area, booking_url, distance_miles, accommodation_type FROM stays ORDER BY name",
     ).all();
     const current = new Map(results.filter(({ checked }) => checkIsCurrent(checked)).map(row => [row.name, row]));
-    const types = new Map(results.map(row => [row.name, row.accommodation_type?.trim()]));
+    // HTMLRewriter exposes the escaped attribute values written by the Python renderer.
+    const staticRows = new Map(results.map(row => [escapeHtml(row.name), row]));
+    const staticRates = new Map([...current].map(([name, row]) => [escapeHtml(name), row]));
     const rewriter = new HTMLRewriter();
     rewriter.on("[data-stay-type]", {
       element(label) {
-        const type = types.get(label.getAttribute("data-stay-type"));
+        const type = staticRows.get(label.getAttribute("data-stay-type"))?.accommodation_type?.trim();
         if (type) label.setInnerContent(type);
       },
     });
     rewriter.on("[data-stay]", {
       element(row) {
-        const rate = current.get(row.getAttribute("data-stay"));
+        const rate = staticRates.get(row.getAttribute("data-stay"));
         if (!rate) return;
         if (rate.status === "sold_out") {
           row.setAttribute("data-full", "");
@@ -66,7 +69,7 @@ export async function onRequestGet({ next, env }) {
     });
     rewriter.on("[data-stay-status]", {
       element(status) {
-        const rate = current.get(status.getAttribute("data-stay-status"));
+        const rate = staticRates.get(status.getAttribute("data-stay-status"));
         if (rate) status.setInnerContent(listingStatus(rate));
       },
     });

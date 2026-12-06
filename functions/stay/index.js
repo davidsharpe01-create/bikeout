@@ -4,26 +4,24 @@ function escapeHtml(text) {
   return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }
 
-function isHidden(rate) {
-  return rate.status === "sold_out" || rate.price_pence > budgetPence;
-}
-
 function hasPrice(rate) {
   return rate?.status === "available" && rate.price_pence != null;
 }
 
-function priceStatus(rate) {
+function listingStatus(rate) {
+  if (rate?.status === "sold_out") return `Full · Checked ${displayDate(rate.checked)}`;
+  if (!hasPrice(rate)) return "Check price and availability";
   return `${displayPrice(rate.price_pence)} total · Checked ${displayDate(rate.checked)}`;
 }
 
 function contributedRow(row, rate) {
   const link = bookingUrl(row.booking_url);
-  if (!link || (rate && isHidden(rate))) return "";
+  if (!link || rate?.price_pence > budgetPence) return "";
   const name = escapeHtml(row.name);
-  const status = hasPrice(rate) ? priceStatus(rate) : "Check price and availability";
-  return `<li class="stay-card">
+  const fullAttribute = rate?.status === "sold_out" ? " data-full" : "";
+  return `<li class="stay-card"${fullAttribute}>
     <div><h3>${name}</h3><p class="stay-meta">Added by a visitor</p></div>
-    <div><p class="stay-status">${status}</p></div>
+    <div><p class="stay-status">${listingStatus(rate)}</p></div>
     <a class="stay-book" href="${escapeHtml(link)}" rel="ugc noreferrer" aria-label="Book ${name}">Book</a>
   </li>`;
 }
@@ -44,17 +42,18 @@ export async function onRequestGet({ next, env }) {
       element(row) {
         const rate = current.get(row.getAttribute("data-stay"));
         if (!rate) return;
-        if (isHidden(rate)) {
+        if (rate.price_pence > budgetPence) {
           row.remove();
           return;
         }
+        if (rate.status === "sold_out") row.setAttribute("data-full", "");
         if (hasPrice(rate)) row.setAttribute("data-priced", "");
       },
     });
     rewriter.on("[data-stay-status]", {
       element(status) {
         const rate = current.get(status.getAttribute("data-stay-status"));
-        if (hasPrice(rate)) status.setInnerContent(priceStatus(rate));
+        if (rate) status.setInnerContent(listingStatus(rate));
       },
     });
     for (const area of stayAreas) {

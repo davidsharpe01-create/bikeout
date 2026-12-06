@@ -1,6 +1,7 @@
 const add = document.querySelector("#add");
 const edit = document.querySelector("#edit");
 const listing = document.querySelector("#listing");
+const typeField = document.querySelector("#edit-type");
 const availability = document.querySelector("#availability");
 const price = document.querySelector("#price");
 const checked = document.querySelector("#checked");
@@ -29,6 +30,7 @@ function updateFields() {
 
 function showListing() {
   const row = records.get(listing.value);
+  typeField.value = row?.accommodation_type || "";
   availability.value = row?.status || "unknown";
   price.value = row?.price_pence == null ? "" : (row.price_pence / 100).toFixed(2);
   checked.value = row?.checked || today;
@@ -65,6 +67,7 @@ add.addEventListener("submit", async event => {
       action: "add",
       name: document.querySelector("#name").value,
       area: document.querySelector("#area").value,
+      accommodation_type: document.querySelector("#add-type").value,
       booking_url: document.querySelector("#booking").value,
       distance: distance.value ? distance.valueAsNumber : null,
     });
@@ -94,10 +97,12 @@ edit.addEventListener("submit", async event => {
       action: "update",
       name: listing.value,
       status: availability.value,
+      accommodation_type: typeField.value,
       price_pence: !price.disabled && price.value ? Math.round(price.valueAsNumber * 100) : null,
       checked: checked.disabled ? null : checked.value,
     });
     records.set(row.name, row);
+    showListing();
     editFeedback.textContent = row.status === "sold_out" ? `Marked ${row.name} as full.` : `Updated ${row.name}.`;
   } catch (error) {
     editFeedback.textContent = error.message;

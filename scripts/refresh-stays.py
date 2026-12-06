@@ -49,7 +49,7 @@ def ihg(slug):
 
 AREAS = [
     ("peak-district", "Hathersage & nearby", [
-        ("North Lees Campsite", "Hathersage · Bring your own tent", "Book with North Lees", CAMPSITE),
+        ("North Lees Campsite", "Hathersage · Campsite", "Book with North Lees", CAMPSITE),
         ("The Little John Hathersage", "Hathersage · Inn", "View on Booking.com", booking("the-little-john-amp-cottages")),
         ("Base Camp Hathersage", "Hathersage · Hostel", "View on Booking.com", booking("base-camp-hathersage")),
         ("The George", "Hathersage · Hotel", "View on Booking.com", booking("georgehotel")),
@@ -164,11 +164,13 @@ def render_listings(camping_total, checked):
                     f'<a href="{TARIFF}">Tariff PDF</a></p>'
                 )
             distance = DISTANCES[name]
+            locality, accommodation_type = detail.split(" · ", 1)
             cards.append(
                 f'          <li class="stay-card" data-stay="{escape(name)}" data-distance="{distance}"{price_attribute}>\n'
                 '            <div>\n'
                 f'              <h3>{escape(name)}</h3>\n'
-                f'              <p class="stay-meta">{escape(detail)} · {distance:.1f} mi</p>\n'
+                f'              <p class="stay-meta">{escape(locality)} · '
+                f'<span data-stay-type="{escape(name)}">{escape(accommodation_type)}</span> · {distance:.1f} mi</p>\n'
                 '            </div>\n'
                 '            <div>\n'
                 f'              <p class="stay-status" data-stay-status="{escape(name)}">{status}</p>\n'

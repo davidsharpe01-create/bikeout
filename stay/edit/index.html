@@ -21,6 +21,16 @@
       <form id="add">
         <label for="name">Property name</label>
         <input id="name" required maxlength="120">
+        <label for="add-type">Accommodation type</label>
+        <input id="add-type" list="stay-types" maxlength="50" placeholder="For example, hotel or campsite">
+        <datalist id="stay-types">
+          <option value="Hotel">
+          <option value="Inn">
+          <option value="Hostel">
+          <option value="Campsite">
+          <option value="Guesthouse / B&amp;B">
+          <option value="Self-catering">
+        </datalist>
         <label for="area">Area</label>
         <select id="area" required>
           <option value="">Choose an area</option>
@@ -43,6 +53,8 @@
       <form id="edit">
         <label for="listing">Listing</label>
         <select id="listing" required disabled></select>
+        <label for="edit-type">Accommodation type</label>
+        <input id="edit-type" list="stay-types" maxlength="50">
         <label for="availability">Availability</label>
         <select id="availability">
           <option value="unknown">Unverified</option>

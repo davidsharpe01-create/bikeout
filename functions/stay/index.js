@@ -1,4 +1,4 @@
-import { bookingUrl, checkIsCurrent, displayDate, displayPrice, stayAreas } from "../../lib/stay-rates.js";
+import { bookingUrl, checkIsCurrent, displayDate, displayPrice, inferAccommodationType, stayAreas } from "../../lib/stay-rates.js";
 
 function escapeHtml(text) {
   return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
@@ -22,7 +22,8 @@ function contributedRow(row, rate) {
   const priceAttribute = hasPrice(rate) ? ` data-price="${rate.price_pence}"` : "";
   const distance = row.distance_miles;
   const distanceAttribute = distance == null ? "" : ` data-distance="${distance}"`;
-  const detail = distance == null ? "Added by a visitor" : `${distance.toFixed(1)} mi · Added by a visitor`;
+  const type = escapeHtml(row.accommodation_type?.trim() || inferAccommodationType(row.name));
+  const detail = distance == null ? type : `${type} · ${distance.toFixed(1)} mi`;
   return `<li class="stay-card"${fullAttribute}${priceAttribute}${distanceAttribute}>
     <div><h3>${name}</h3><p class="stay-meta">${detail}</p></div>
     <div><p class="stay-status">${listingStatus(rate)}</p></div>
@@ -38,10 +39,17 @@ export async function onRequestGet({ next, env }) {
 
   try {
     const { results } = await env.STAY_RATES.prepare(
-      "SELECT name, status, price_pence, checked, area, booking_url, distance_miles FROM stays ORDER BY name",
+      "SELECT name, status, price_pence, checked, area, booking_url, distance_miles, accommodation_type FROM stays ORDER BY name",
     ).all();
     const current = new Map(results.filter(({ checked }) => checkIsCurrent(checked)).map(row => [row.name, row]));
+    const types = new Map(results.map(row => [row.name, row.accommodation_type?.trim()]));
     const rewriter = new HTMLRewriter();
+    rewriter.on("[data-stay-type]", {
+      element(label) {
+        const type = types.get(label.getAttribute("data-stay-type"));
+        if (type) label.setInnerContent(type);
+      },
+    });
     rewriter.on("[data-stay]", {
       element(row) {
         const rate = current.get(row.getAttribute("data-stay"));

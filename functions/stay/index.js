@@ -1,4 +1,4 @@
-import { bookingUrl, budgetPence, checkIsCurrent, displayDate, displayPrice, stayAreas } from "../../lib/stay-rates.js";
+import { bookingUrl, checkIsCurrent, displayDate, displayPrice, stayAreas } from "../../lib/stay-rates.js";
 
 function escapeHtml(text) {
   return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
@@ -16,7 +16,7 @@ function listingStatus(rate) {
 
 function contributedRow(row, rate) {
   const link = bookingUrl(row.booking_url);
-  if (!link || rate?.price_pence > budgetPence) return "";
+  if (!link) return "";
   const name = escapeHtml(row.name);
   const fullAttribute = rate?.status === "sold_out" ? " data-full" : "";
   const priceAttribute = hasPrice(rate) ? ` data-price="${rate.price_pence}"` : "";
@@ -46,10 +46,6 @@ export async function onRequestGet({ next, env }) {
       element(row) {
         const rate = current.get(row.getAttribute("data-stay"));
         if (!rate) return;
-        if (rate.price_pence > budgetPence) {
-          row.remove();
-          return;
-        }
         if (rate.status === "sold_out") {
           row.setAttribute("data-full", "");
           row.removeAttribute("data-price");

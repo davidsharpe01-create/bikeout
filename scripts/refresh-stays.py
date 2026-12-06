@@ -13,7 +13,6 @@ from urllib.request import Request, urlopen
 ARRIVAL = "2027-07-23"
 DEPARTURE = "2027-07-25"
 NIGHTS = 2
-BUDGET = Decimal("350")
 PAGE = Path(__file__).resolve().parents[1] / "stay/index.html"
 CAMPSITE = "https://www.peakdistrict.gov.uk/visiting/things-to-do/camping/camping-northlees"
 TARIFF = "https://www.peakdistrict.gov.uk/__data/assets/pdf_file/0019/239122/Campsite_Prices_2027.pdf"
@@ -148,7 +147,7 @@ def check_date(checked):
     return f'<time datetime="{checked.isoformat()}">{label}</time>'
 
 
-def render_listings(camping_total, checked, tariff_verified):
+def render_listings(camping_total, checked):
     sections = []
     for section_id, title, listings in AREAS:
         cards = []
@@ -157,8 +156,6 @@ def render_listings(camping_total, checked, tariff_verified):
             price_attribute = ""
             status = "Check price and availability"
             if url == CAMPSITE and camping_total is not None:
-                if camping_total > BUDGET and tariff_verified:
-                    continue
                 price_attribute = f' data-price="{int(camping_total * 100)}"'
                 note = (
                     f'<p class="stay-tariff">Published tariff: <strong>£{camping_total:.2f} total for two nights</strong> '
@@ -199,11 +196,9 @@ def main():
     checked = datetime.now(timezone.utc).date()
     try:
         camping_total = fetch_camping_tariff()
-        tariff_verified = True
         print(f"North Lees official tariff checked {checked}: £{camping_total:.2f} for two nights")
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         print(f"::warning::North Lees tariff refresh failed: {error}")
-        tariff_verified = False
         camping_total, checked = PUBLISHED_CAMPING_TARIFF
         # Carry the last published tariff and its original check date across outages.
         last_tariff = re.search(
@@ -215,7 +210,7 @@ def main():
             camping_total = Decimal(last_tariff[1])
             checked = date.fromisoformat(last_tariff[2])
 
-    listings = render_listings(camping_total, checked, tariff_verified)
+    listings = render_listings(camping_total, checked)
     PAGE.write_text(before + START + listings + END + after)
 
 

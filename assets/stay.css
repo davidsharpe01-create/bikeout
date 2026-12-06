@@ -1,0 +1,46 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+.stay-page {
+  margin: 0;
+  color: #111;
+  background: #fff;
+  font: 400 1rem/1.65 Poppins, sans-serif;
+}
+
+.stay-page a { color: #2355ae; text-underline-offset: .18em; }
+.stay-page a:focus-visible { outline: 3px solid #2355ae; outline-offset: 4px; }
+.stay-wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+.stay-header, .stay-footer { padding-block: 1.2rem; }
+.stay-header a { color: #111; font-size: 1.55rem; font-weight: 700; text-decoration: none; }
+
+.stay-intro { background: #f0c549; }
+.stay-intro-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(24px, 5vw, 64px);
+  padding-block: clamp(32px, 6vw, 72px);
+}
+
+.stay-intro h1 { font-size: clamp(2.5rem, 6vw, 5rem); line-height: 1.08; letter-spacing: -.045em; margin: 0 0 .7rem; }
+.stay-dates { font-size: clamp(1rem, 2vw, 1.35rem); font-weight: 700; }
+.stay-intro img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.stay-intro nav { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: 1.5rem; }
+.stay-intro a { color: #111; font-weight: 700; }
+
+.stay-list { padding-block: 1.5rem 4rem; }
+.stay-section { margin-top: 2.25rem; }
+.stay-section h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); line-height: 1.2; margin: 0 0 1rem; }
+.stay-cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr)); gap: 1rem; }
+.stay-card { display: flex; flex-direction: column; align-items: flex-start; padding: 1.25rem; border: 1px solid #dedbd2; }
+.stay-card h3 { font-size: 1.13rem; line-height: 1.35; margin: 0 0 .35rem; }
+.stay-card p { margin: 0 0 .7rem; }
+.stay-card .stay-meta { color: #505050; font-size: .86rem; }
+.stay-card .stay-status { font-weight: 700; }
+.stay-card .stay-book { margin-top: auto; padding: .5rem .9rem; background: #3067c9; color: #fff; font-weight: 700; text-decoration: none; }
+.stay-card .stay-book:hover { background: #2355ae; }
+.stay-footer { background: #f5f5f5; }
+
+@media (max-width: 700px) {
+  .stay-intro-layout { grid-template-columns: 1fr; }
+}

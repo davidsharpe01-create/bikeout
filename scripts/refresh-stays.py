@@ -1,14 +1,13 @@
 """Render the BikeOut accommodation guide and refresh the published camping tariff."""
 
-import argparse
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from html import escape
 from pathlib import Path
 import re
 import subprocess
 from urllib.parse import urlencode
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 
 ARRIVAL = "2027-07-23"
@@ -18,6 +17,8 @@ BUDGET = Decimal("350")
 PAGE = Path(__file__).resolve().parents[1] / "stay/index.html"
 CAMPSITE = "https://www.peakdistrict.gov.uk/visiting/things-to-do/camping/camping-northlees"
 TARIFF = "https://www.peakdistrict.gov.uk/__data/assets/pdf_file/0019/239122/Campsite_Prices_2027.pdf"
+# Official tariff read on 6 December 2026. Keep its original date if a later fetch fails.
+PUBLISHED_CAMPING_TARIFF = (Decimal("27.00"), date(2026, 12, 6))
 START = "      <!-- listings:start -->\n"
 END = "      <!-- listings:end -->"
 
@@ -103,7 +104,11 @@ def parse_camping_tariff(text):
 
 
 def fetch_camping_tariff():
-    with urlopen(TARIFF, timeout=25) as response:
+    request = Request(TARIFF, headers={
+        "User-Agent": "BikeOut accommodation guide (https://www.bikeout.cc/stay/)",
+        "Accept": "application/pdf",
+    })
+    with urlopen(request, timeout=25) as response:
         if response.geturl() != TARIFF:
             raise ValueError("The official tariff URL redirected")
         pdf = response.read(2_000_001)
@@ -115,7 +120,7 @@ def fetch_camping_tariff():
     return parse_camping_tariff(result.stdout.decode())
 
 
-def render_listings(camping_total, checked):
+def render_listings(camping_total, checked, tariff_verified):
     sections = []
     for section_id, title, listings in AREAS:
         cards = []
@@ -123,7 +128,7 @@ def render_listings(camping_total, checked):
             note = ""
             status = "Check price and availability"
             if url == CAMPSITE and camping_total is not None:
-                if camping_total > BUDGET:
+                if camping_total > BUDGET and tariff_verified:
                     continue
                 formatted_date = checked.strftime("%d %B %Y").lstrip("0")
                 note = (
@@ -153,25 +158,30 @@ def render_listings(camping_total, checked):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cached-camping-tariff", type=Path, help="Render using extracted text from the official PDF")
-    args = parser.parse_args()
-    checked = datetime.now(timezone.utc).date()
-    camping_total = None
-    try:
-        if args.cached_camping_tariff:
-            camping_total = parse_camping_tariff(args.cached_camping_tariff.read_text())
-        else:
-            camping_total = fetch_camping_tariff()
-    except (OSError, ValueError, subprocess.SubprocessError) as error:
-        print(f"North Lees tariff unverified: {error}")
-    else:
-        print(f"North Lees official tariff checked {checked}: £{camping_total:.2f} for two nights")
-
     page = PAGE.read_text()
     before, rest = page.split(START, 1)
-    _, after = rest.split(END, 1)
-    PAGE.write_text(before + START + render_listings(camping_total, checked) + END + after)
+    previous, after = rest.split(END, 1)
+
+    checked = datetime.now(timezone.utc).date()
+    try:
+        camping_total = fetch_camping_tariff()
+        tariff_verified = True
+        print(f"North Lees official tariff checked {checked}: £{camping_total:.2f} for two nights")
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        print(f"::warning::North Lees tariff refresh failed: {error}")
+        tariff_verified = False
+        camping_total, checked = PUBLISHED_CAMPING_TARIFF
+        # Carry the last published tariff and its original check date across outages.
+        last_tariff = re.search(
+            r'Published tariff: <strong>£(\d+\.\d{2}) total for two nights</strong>.*?'
+            r'Tariff checked <time datetime="(\d{4}-\d{2}-\d{2})">',
+            previous,
+        )
+        if last_tariff:
+            camping_total = Decimal(last_tariff[1])
+            checked = date.fromisoformat(last_tariff[2])
+
+    PAGE.write_text(before + START + render_listings(camping_total, checked, tariff_verified) + END + after)
 
 
 if __name__ == "__main__":

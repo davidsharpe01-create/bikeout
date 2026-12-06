@@ -25,9 +25,4 @@ function showOrder() {
 
 sort.closest(".stay-sort").hidden = false;
 sort.addEventListener("change", showOrder);
-document.querySelector(".stay-intro nav").addEventListener("click", event => {
-  if (!event.target.closest("a") || sort.value === "area") return;
-  sort.value = "area";
-  showOrder();
-});
 showOrder();

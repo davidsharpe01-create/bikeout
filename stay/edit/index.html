@@ -41,7 +41,7 @@
         <label for="booking">Booking link</label>
         <input id="booking" type="url" placeholder="https://" required maxlength="1000">
         <label for="distance">Straight-line distance from Hathersage centre (miles, optional)</label>
-        <input id="distance" type="number" min="0" max="30" step="0.1" inputmode="decimal">
+        <input id="distance" type="number" min="0" max="30" step="0.01" inputmode="decimal">
         <button>Add accommodation</button>
       </form>
       <p id="add-feedback" role="status"></p>
@@ -55,6 +55,8 @@
         <select id="listing" required disabled></select>
         <label for="edit-type">Accommodation type</label>
         <input id="edit-type" list="stay-types" maxlength="50">
+        <label for="edit-distance">Straight-line distance from Hathersage centre (miles, optional)</label>
+        <input id="edit-distance" type="number" min="0" max="30" step="0.01" inputmode="decimal">
         <label for="availability">Availability</label>
         <select id="availability">
           <option value="unknown">Unverified</option>

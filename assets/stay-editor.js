@@ -2,6 +2,7 @@ const add = document.querySelector("#add");
 const edit = document.querySelector("#edit");
 const listing = document.querySelector("#listing");
 const typeField = document.querySelector("#edit-type");
+const editDistance = document.querySelector("#edit-distance");
 const availability = document.querySelector("#availability");
 const price = document.querySelector("#price");
 const checked = document.querySelector("#checked");
@@ -31,6 +32,7 @@ function updateFields() {
 function showListing() {
   const row = records.get(listing.value);
   typeField.value = row?.accommodation_type || "";
+  editDistance.value = row?.distance_miles ?? "";
   availability.value = row?.status || "unknown";
   price.value = row?.price_pence == null ? "" : (row.price_pence / 100).toFixed(2);
   checked.value = row?.checked || today;
@@ -98,6 +100,7 @@ edit.addEventListener("submit", async event => {
       name: listing.value,
       status: availability.value,
       accommodation_type: typeField.value,
+      distance: editDistance.value ? editDistance.valueAsNumber : null,
       price_pence: !price.disabled && price.value ? Math.round(price.valueAsNumber * 100) : null,
       checked: checked.disabled ? null : checked.value,
     });

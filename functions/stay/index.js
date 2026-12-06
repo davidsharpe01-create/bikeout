@@ -53,9 +53,21 @@ export async function onRequestGet({ next, env }) {
         if (type) label.setInnerContent(type);
       },
     });
+    rewriter.on("[data-stay-distance]", {
+      element(label) {
+        const stay = staticRows.get(label.getAttribute("data-stay-distance"));
+        if (!stay) return;
+        const distance = stay.distance_miles;
+        label.setInnerContent(distance == null ? "" : ` · ${distance.toFixed(1)} mi`);
+      },
+    });
     rewriter.on("[data-stay]", {
       element(row) {
-        const rate = staticRates.get(row.getAttribute("data-stay"));
+        const key = row.getAttribute("data-stay");
+        const stay = staticRows.get(key);
+        if (stay?.distance_miles != null) row.setAttribute("data-distance", String(stay.distance_miles));
+        else if (stay) row.removeAttribute("data-distance");
+        const rate = staticRates.get(key);
         if (!rate) return;
         if (rate.status === "sold_out") {
           row.setAttribute("data-full", "");

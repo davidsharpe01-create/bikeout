@@ -12,7 +12,7 @@ export async function onRequest({ request, env }) {
   try {
     if (request.method === "GET") {
       const { results } = await env.STAY_RATES.prepare(
-        "SELECT name, status, price_pence, checked, accommodation_type FROM stays ORDER BY name",
+        "SELECT name, status, price_pence, checked, accommodation_type, distance_miles FROM stays ORDER BY name",
       ).all();
       return json(results);
     }
@@ -34,19 +34,20 @@ export async function onRequest({ request, env }) {
     const type = typeof data.accommodation_type === "string" ? data.accommodation_type.trim() : "";
     if (type.length > 50) return json({ error: "Enter an accommodation type of up to 50 characters." }, 400);
 
+    const distance = data.distance ?? null;
+    if (distance !== null && (!Number.isFinite(distance) || distance < 0 || distance > 30)) {
+      return json({ error: "Enter a distance from 0 to 30 miles, or leave it blank." }, 400);
+    }
+
     if (data.action === "add") {
       const link = bookingUrl(data.booking_url);
       if (!stayAreas.includes(data.area) || !link) {
         return json({ error: "Choose an area and enter a valid HTTPS booking link." }, 400);
       }
-      const distance = data.distance ?? null;
-      if (distance !== null && (!Number.isFinite(distance) || distance < 0 || distance > 30)) {
-        return json({ error: "Enter a distance from 0 to 30 miles, or leave it blank." }, 400);
-      }
       const added = await env.STAY_RATES.prepare(
         `INSERT INTO stays (name, area, booking_url, distance_miles, accommodation_type)
          SELECT ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM stays WHERE name = ? COLLATE NOCASE)
-         RETURNING name, status, price_pence, checked, accommodation_type`,
+         RETURNING name, status, price_pence, checked, accommodation_type, distance_miles`,
       ).bind(name, data.area, link, distance, type || inferAccommodationType(name), name).first();
       if (!added) return json({ error: "That accommodation is already listed. Use the update form below." }, 409);
       return json(added, 201);
@@ -66,9 +67,11 @@ export async function onRequest({ request, env }) {
     }
     const saved = await env.STAY_RATES.prepare(
       `UPDATE stays SET status = ?, price_pence = ?, checked = ?,
+       distance_miles = CASE WHEN ? THEN ? ELSE distance_miles END,
        accommodation_type = COALESCE(?, NULLIF(TRIM(accommodation_type), ''), ?)
-       WHERE name = ? RETURNING name, status, price_pence, checked, accommodation_type`,
-    ).bind(status, price, status === "unknown" ? null : checked, type || null, inferAccommodationType(name), name).first();
+       WHERE name = ? RETURNING name, status, price_pence, checked, accommodation_type, distance_miles`,
+    ).bind(status, price, status === "unknown" ? null : checked,
+      Object.hasOwn(data, "distance") ? 1 : 0, distance, type || null, inferAccommodationType(name), name).first();
     if (!saved) return json({ error: "Listing not found." }, 404);
     return json(saved);
   } catch (error) {

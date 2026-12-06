@@ -1,24 +1,21 @@
-const unlock = document.querySelector("#unlock");
+const add = document.querySelector("#add");
 const edit = document.querySelector("#edit");
-const keyField = document.querySelector("#key");
 const listing = document.querySelector("#listing");
 const availability = document.querySelector("#availability");
 const price = document.querySelector("#price");
 const checked = document.querySelector("#checked");
-const feedback = document.querySelector("#feedback");
+const editFeedback = document.querySelector("#edit-feedback");
 const today = new Date().toISOString().slice(0, 10);
-let key;
-let records;
+const records = new Map();
 
 checked.max = today;
 
-async function request(method, body) {
-  const response = await fetch("/stay/rates.json", {
-    method,
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: body ? JSON.stringify(body) : undefined,
-    cache: "no-store",
-  });
+async function request(body) {
+  const response = await fetch("/stay/rates.json", body ? {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  } : {});
   const data = await response.json();
   if (!response.ok) throw new Error(data.error);
   return data;
@@ -32,29 +29,48 @@ function updateFields() {
 
 function showListing() {
   const row = records.get(listing.value);
-  availability.value = row.status;
-  price.value = row.price_pence == null ? "" : (row.price_pence / 100).toFixed(2);
-  checked.value = row.checked || today;
+  availability.value = row?.status || "unknown";
+  price.value = row?.price_pence == null ? "" : (row.price_pence / 100).toFixed(2);
+  checked.value = row?.checked || today;
   updateFields();
 }
 
-unlock.addEventListener("submit", async event => {
+function showOptions(selected) {
+  const names = [...records.keys()].sort((a, b) => a.localeCompare(b));
+  listing.replaceChildren(...names.map(name => new Option(name, name)));
+  if (selected) listing.value = selected;
+  listing.disabled = names.length === 0;
+  edit.querySelector("button").disabled = listing.disabled;
+  showListing();
+}
+
+updateFields();
+request().then(rows => {
+  for (const row of rows) {
+    if (!records.has(row.name)) records.set(row.name, row);
+  }
+  showOptions(listing.value);
+}).catch(error => {
+  editFeedback.textContent = error.message;
+});
+
+add.addEventListener("submit", async event => {
   event.preventDefault();
-  const button = unlock.querySelector("button");
+  const feedback = document.querySelector("#add-feedback");
+  const button = add.querySelector("button");
   button.disabled = true;
-  key = keyField.value.trim();
   try {
-    const rows = await request("GET");
-    records = new Map(rows.map(row => [row.name, row]));
-    listing.replaceChildren(...rows.map(row => new Option(row.name, row.name)));
-    showListing();
-    keyField.value = "";
-    unlock.hidden = true;
-    edit.hidden = false;
-    listing.focus();
-    feedback.textContent = "";
+    const row = await request({
+      action: "add",
+      name: document.querySelector("#name").value,
+      area: document.querySelector("#area").value,
+      booking_url: document.querySelector("#booking").value,
+    });
+    records.set(row.name, row);
+    add.reset();
+    feedback.textContent = `Added ${row.name}. You can record a price or availability below.`;
+    showOptions(row.name);
   } catch (error) {
-    key = undefined;
     feedback.textContent = error.message;
   } finally {
     button.disabled = false;
@@ -62,24 +78,29 @@ unlock.addEventListener("submit", async event => {
 });
 
 listing.addEventListener("change", showListing);
-availability.addEventListener("change", updateFields);
+availability.addEventListener("change", () => {
+  checked.value = today;
+  updateFields();
+});
 edit.addEventListener("submit", async event => {
   event.preventDefault();
   const button = edit.querySelector("button");
-  const data = {
-    name: listing.value,
-    status: availability.value,
-    price_pence: !price.disabled && price.value ? Math.round(price.valueAsNumber * 100) : null,
-    checked: checked.disabled ? null : checked.value,
-  };
   button.disabled = true;
+  listing.disabled = true;
   try {
-    await request("POST", data);
-    records.set(data.name, data);
-    feedback.textContent = `Saved ${data.name}.`;
+    const row = await request({
+      action: "update",
+      name: listing.value,
+      status: availability.value,
+      price_pence: !price.disabled && price.value ? Math.round(price.valueAsNumber * 100) : null,
+      checked: checked.disabled ? null : checked.value,
+    });
+    records.set(row.name, row);
+    editFeedback.textContent = row.status === "sold_out" ? `Marked ${row.name} as full.` : `Updated ${row.name}.`;
   } catch (error) {
-    feedback.textContent = error.message;
+    editFeedback.textContent = error.message;
   } finally {
     button.disabled = false;
+    listing.disabled = false;
   }
 });

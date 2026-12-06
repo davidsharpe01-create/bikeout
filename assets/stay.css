@@ -61,3 +61,6 @@
   .stay-card > div:nth-child(2) { grid-row: 2; }
   .stay-book { grid-column: 2; grid-row: 1 / span 2; }
 }
+
+.stay-intro .stay-contribute { margin-top: 1rem; font-weight: 700; }
+.stay-editor section { margin-block: 2rem; }

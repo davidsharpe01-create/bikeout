@@ -1,4 +1,4 @@
-const encoder = new TextEncoder();
+import { bookingUrl, stayAreas } from "../../lib/stay-rates.js";
 
 function json(body, status = 200) {
   return Response.json(body, {
@@ -7,19 +7,8 @@ function json(body, status = 200) {
   });
 }
 
-async function authorized(request, expected) {
-  const header = request.headers.get("Authorization") || "";
-  if (!expected || !header.startsWith("Bearer ") || header.length > 200) return false;
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(header.slice(7))));
-  const actual = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
-  return crypto.subtle.timingSafeEqual(encoder.encode(actual), encoder.encode(expected));
-}
-
 export async function onRequest({ request, env }) {
-  if (!env.STAY_RATES || !env.STAY_EDITOR_KEY_HASH) return json({ error: "Editor unavailable." }, 503);
-  if (!(await authorized(request, env.STAY_EDITOR_KEY_HASH))) {
-    return json({ error: "Enter a valid editor key." }, 401);
-  }
+  if (!env.STAY_RATES) return json({ error: "Accommodation updates are temporarily unavailable." }, 503);
   try {
     if (request.method === "GET") {
       const { results } = await env.STAY_RATES.prepare(
@@ -28,18 +17,40 @@ export async function onRequest({ request, env }) {
       return json(results);
     }
     if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+    const origin = request.headers.get("Origin");
+    if (origin && origin !== new URL(request.url).origin) return json({ error: "Use the BikeOut form." }, 403);
+    if (request.headers.get("Content-Type")?.split(";")[0] !== "application/json") {
+      return json({ error: "Use the BikeOut form." }, 415);
+    }
     let data;
     try {
       data = await request.json();
     } catch {
-      return json({ error: "Enter a valid listing update." }, 400);
+      return json({ error: "Enter a valid listing." }, 400);
     }
-    const { name, status, price_pence: price, checked } = data ?? {};
+    const name = typeof data?.name === "string" ? data.name.trim().replace(/\s+/g, " ") : "";
+    if (!name || name.length > 120) return json({ error: "Enter a property name of up to 120 characters." }, 400);
+
+    if (data.action === "add") {
+      const link = bookingUrl(data.booking_url);
+      if (!stayAreas.includes(data.area) || !link) {
+        return json({ error: "Choose an area and enter a valid HTTPS booking link." }, 400);
+      }
+      const added = await env.STAY_RATES.prepare(
+        `INSERT INTO stays (name, area, booking_url)
+         SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM stays WHERE name = ? COLLATE NOCASE)
+         RETURNING name, status, price_pence, checked`,
+      ).bind(name, data.area, link, name).first();
+      if (!added) return json({ error: "That accommodation is already listed. Use the update form below." }, 409);
+      return json(added, 201);
+    }
+
+    const { status, price_pence: price, checked } = data;
     const date = new Date(typeof checked === "string" ? checked : "");
     const today = new Date().toISOString().slice(0, 10);
     const validDate = Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === checked && checked <= today;
     if (
-      typeof name !== "string" || name.length > 150 ||
+      data.action !== "update" ||
       !["unknown", "available", "sold_out"].includes(status) ||
       (status !== "unknown" && !validDate) ||
       (price !== null && (status !== "available" || !Number.isSafeInteger(price) || price < 1 || price > 10000000))
@@ -47,12 +58,12 @@ export async function onRequest({ request, env }) {
       return json({ error: "Check the listing, availability, price and date." }, 400);
     }
     const saved = await env.STAY_RATES.prepare(
-      "UPDATE stays SET status = ?, price_pence = ?, checked = ? WHERE name = ? RETURNING name",
+      "UPDATE stays SET status = ?, price_pence = ?, checked = ? WHERE name = ? RETURNING name, status, price_pence, checked",
     ).bind(status, price, status === "unknown" ? null : checked, name).first();
     if (!saved) return json({ error: "Listing not found." }, 404);
-    return json({ saved: true });
+    return json(saved);
   } catch (error) {
-    console.error("BikeOut rate editor failed", error);
-    return json({ error: "The database is temporarily unavailable." }, 503);
+    console.error("BikeOut accommodation update failed", error);
+    return json({ error: "Accommodation updates are temporarily unavailable." }, 503);
   }
 }

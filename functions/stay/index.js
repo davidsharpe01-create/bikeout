@@ -1,4 +1,32 @@
-import { budgetPence, checkIsCurrent, displayDate, displayPrice } from "../../lib/stay-rates.js";
+import { bookingUrl, budgetPence, checkIsCurrent, displayDate, displayPrice, stayAreas } from "../../lib/stay-rates.js";
+
+function escapeHtml(text) {
+  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+}
+
+function isHidden(rate) {
+  return rate.status === "sold_out" || rate.price_pence > budgetPence;
+}
+
+function hasPrice(rate) {
+  return rate?.status === "available" && rate.price_pence != null;
+}
+
+function priceStatus(rate) {
+  return `${displayPrice(rate.price_pence)} total · Checked ${displayDate(rate.checked)}`;
+}
+
+function contributedRow(row, rate) {
+  const link = bookingUrl(row.booking_url);
+  if (!link || (rate && isHidden(rate))) return "";
+  const name = escapeHtml(row.name);
+  const status = hasPrice(rate) ? priceStatus(rate) : "Check price and availability";
+  return `<li class="stay-card">
+    <div><h3>${name}</h3><p class="stay-meta">Added by a visitor</p></div>
+    <div><p class="stay-status">${status}</p></div>
+    <a class="stay-book" href="${escapeHtml(link)}" rel="ugc noreferrer" aria-label="Book ${name}">Book</a>
+  </li>`;
+}
 
 export async function onRequestGet({ next, env }) {
   const response = await next();
@@ -8,7 +36,7 @@ export async function onRequestGet({ next, env }) {
 
   try {
     const { results } = await env.STAY_RATES.prepare(
-      "SELECT name, status, price_pence, checked FROM stays WHERE status <> 'unknown'",
+      "SELECT name, status, price_pence, checked, area, booking_url FROM stays ORDER BY name",
     ).all();
     const current = new Map(results.filter(({ checked }) => checkIsCurrent(checked)).map(row => [row.name, row]));
     const rewriter = new HTMLRewriter();
@@ -16,23 +44,30 @@ export async function onRequestGet({ next, env }) {
       element(row) {
         const rate = current.get(row.getAttribute("data-stay"));
         if (!rate) return;
-        if (rate.status === "sold_out" || rate.price_pence > budgetPence) {
+        if (isHidden(rate)) {
           row.remove();
           return;
         }
-        if (rate.price_pence != null) {
-          row.setAttribute("data-priced", "");
-        }
+        if (hasPrice(rate)) row.setAttribute("data-priced", "");
       },
     });
     rewriter.on("[data-stay-status]", {
       element(status) {
         const rate = current.get(status.getAttribute("data-stay-status"));
-        if (rate?.status === "available" && rate.price_pence != null) {
-          status.setInnerContent(`${displayPrice(rate.price_pence)} total · Checked ${displayDate(rate.checked)}`);
-        }
+        if (hasPrice(rate)) status.setInnerContent(priceStatus(rate));
       },
     });
+    for (const area of stayAreas) {
+      const rows = results.filter(row => row.area === area)
+        .map(row => contributedRow(row, current.get(row.name))).join("");
+      if (rows) {
+        rewriter.on(`#${area} .stay-cards`, {
+          element(list) {
+            list.append(rows, { html: true });
+          },
+        });
+      }
+    }
     const headers = new Headers(response.headers);
     headers.set("Cache-Control", "no-store");
     headers.delete("ETag");

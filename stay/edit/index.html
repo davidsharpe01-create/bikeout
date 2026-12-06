@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Edit accommodation | BikeOut</title>
+  <title>Add or update accommodation | BikeOut</title>
   <link rel="stylesheet" href="/assets/fonts.css">
   <link rel="stylesheet" href="/assets/stay.css">
   <script src="/assets/stay-editor.js" defer></script>
@@ -12,30 +12,49 @@
 <body class="stay-page">
   <header class="stay-header"><div class="stay-wrap"><a href="/">BikeOut</a></div></header>
   <main class="stay-wrap stay-editor">
-    <h1>Edit accommodation</h1>
-    <p>Record checks for one adult, 23–25 July 2027. Enter the two-night total including mandatory charges. Checks expire after seven days.</p>
-    <form id="unlock">
-      <label for="key">Editor key</label>
-      <input id="key" type="password" required autocomplete="current-password" spellcheck="false">
-      <button>Unlock editor</button>
-    </form>
-    <form id="edit" hidden>
-      <label for="listing">Listing</label>
-      <select id="listing" required></select>
-      <label for="availability">Availability</label>
-      <select id="availability">
-        <option value="unknown">Unverified</option>
-        <option value="available">Available</option>
-        <option value="sold_out">Sold out</option>
-      </select>
-      <label for="price">Two-night total (£)</label>
-      <input id="price" type="number" min="0.01" max="100000" step="0.01" inputmode="decimal">
-      <label for="checked">Date checked</label>
-      <input id="checked" type="date">
-      <button>Save listing</button>
-    </form>
-    <p id="feedback" role="status"></p>
+    <h1>Add or update accommodation</h1>
+    <p>For BikeOut, 23–25 July 2027, one adult. Only add places within 15 miles of Hathersage or in Sheffield or Chesterfield.</p>
     <p><a href="/stay/">Back to accommodation</a></p>
+
+    <section aria-labelledby="add-title">
+      <h2 id="add-title">Add a place to stay</h2>
+      <form id="add">
+        <label for="name">Property name</label>
+        <input id="name" required maxlength="120">
+        <label for="area">Area</label>
+        <select id="area" required>
+          <option value="">Choose an area</option>
+          <option value="peak-district">Hathersage &amp; nearby</option>
+          <option value="sheffield">Sheffield</option>
+          <option value="chesterfield">Chesterfield</option>
+        </select>
+        <label for="booking">Booking link</label>
+        <input id="booking" type="url" placeholder="https://" required maxlength="1000">
+        <button>Add accommodation</button>
+      </form>
+      <p id="add-feedback" role="status"></p>
+    </section>
+
+    <section aria-labelledby="update-title">
+      <h2 id="update-title">Update a listing or mark it full</h2>
+      <p>Only mark a place as full if the provider confirms it. For an available stay, enter the total for both nights including mandatory charges. Checks expire after seven days.</p>
+      <form id="edit">
+        <label for="listing">Listing</label>
+        <select id="listing" required disabled></select>
+        <label for="availability">Availability</label>
+        <select id="availability">
+          <option value="unknown">Unverified</option>
+          <option value="available">Available</option>
+          <option value="sold_out">Full</option>
+        </select>
+        <label for="price">Two-night total (£)</label>
+        <input id="price" type="number" min="0.01" max="100000" step="0.01" inputmode="decimal">
+        <label for="checked">Date checked</label>
+        <input id="checked" type="date">
+        <button disabled>Save update</button>
+      </form>
+      <p id="edit-feedback" role="status"></p>
+    </section>
   </main>
 </body>
 </html>

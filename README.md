@@ -35,9 +35,8 @@ requires a managed affiliate account. The direct Guestline, Travelodge, Premier
 Inn, Accor and IHG links open consumer booking pages. No public feed was
 verified for all-in totals and live inventory for the specified stay.
 
-Record a manual check in the protected editor at `/stay/edit/`. The editor
-stores changes in the `bikeout-stays` Cloudflare D1 database via the
-`STAY_RATES` production binding. `STAY_EDITOR_KEY_HASH` is the SHA-256 hex
-digest of the editor key and is configured on the Pages project. Checks older
-than seven days revert to the booking link and unverified status. When adding
-a listing, add its exact title to D1 so it also appears in the editor.
+Visitors can add accommodation or record a check at `/stay/edit/`. The
+form writes to the `bikeout-stays` Cloudflare D1 database via the
+`STAY_RATES` production binding. The `stays` table stores contributed URLs
+and areas alongside availability checks. Checks older than seven days revert
+to the booking link and unverified status.

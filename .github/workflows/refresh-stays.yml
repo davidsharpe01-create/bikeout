@@ -9,7 +9,6 @@ on:
     paths:
       - .github/workflows/refresh-stays.yml
       - scripts/refresh-stays.py
-      - scripts/stay-checks.json
 
 permissions:
   contents: write

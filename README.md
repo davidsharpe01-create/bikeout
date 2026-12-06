@@ -22,7 +22,8 @@ BikeOut work belongs in this checkout, not in the separate Out Velo repository.
 
 ## Accommodation guide
 
-`/stay/` is static HTML. The GitHub Actions workflow runs on Mondays at
+`/stay/` starts from static HTML and overlays current D1 checks at request time.
+The GitHub Actions workflow runs on Mondays at
 07:23 UTC and can also be dispatched manually. It downloads the Peak District
 National Park's 2027 North Lees tariff PDF, reads the adult nightly rate, and
 publishes any changed guide to `main`. On a failed download it retains the
@@ -34,10 +35,9 @@ requires a managed affiliate account. The direct Guestline, Travelodge, Premier
 Inn, Accor and IHG links open consumer booking pages. No public feed was
 verified for all-in totals and live inventory for the specified stay.
 
-To record a manual check, use the exact listing title as a key in
-`scripts/stay-checks.json`. For an available stay, use
-`{"status":"available","total_gbp":"125.00","checked":"YYYY-MM-DD"}`.
-For confirmed sell-outs, use `{"status":"sold_out","checked":"YYYY-MM-DD"}`.
-Only record results for 23–25 July 2027, one adult, with all mandatory charges
-included in the GBP total. The generator uses results for up to seven days.
-Missing or expired results return visitors to the provider's booking page.
+Record a manual check in the protected editor at `/stay/edit/`. The editor
+stores changes in the `bikeout-stays` Cloudflare D1 database via the
+`STAY_RATES` production binding. `STAY_EDITOR_KEY_HASH` is the SHA-256 hex
+digest of the editor key and is configured on the Pages project. Checks older
+than seven days revert to the booking link and unverified status. When adding
+a listing, add its exact title to D1 so it also appears in the editor.

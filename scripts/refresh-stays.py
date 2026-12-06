@@ -1,8 +1,9 @@
 """Render the BikeOut accommodation guide and refresh the published camping tariff."""
 
 from datetime import date, datetime, timezone
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from html import escape
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -120,30 +121,59 @@ def fetch_camping_tariff():
     return parse_camping_tariff(result.stdout.decode())
 
 
-def render_listings(camping_total, checked, tariff_verified):
+def recent_checks(today):
+    recorded = json.loads(Path(__file__).with_name("stay-checks.json").read_text())
+    checks = {}
+    for name, observation in recorded.items():
+        try:
+            checked = date.fromisoformat(observation["checked"])
+            if not 0 <= (today - checked).days <= 7:
+                continue
+            if observation["status"] == "sold_out":
+                checks[name] = (None, checked)
+            elif observation["status"] == "available":
+                total = Decimal(observation["total_gbp"])
+                if total.is_finite() and total > 0 and total == total.quantize(Decimal(".01")):
+                    checks[name] = (total, checked)
+        except (KeyError, TypeError, ValueError, InvalidOperation):
+            print(f"::warning::Ignoring invalid booking verification for {name}")
+    return checks
+
+
+def check_date(checked):
+    label = checked.strftime("%d %B %Y").lstrip("0")
+    return f'<time datetime="{checked.isoformat()}">{label}</time>'
+
+
+def render_listings(camping_total, checked, tariff_verified, checks):
     sections = []
     for section_id, title, listings in AREAS:
         cards = []
         for name, detail, action, url in listings:
             note = ""
             status = "Check price and availability"
-            if url == CAMPSITE and camping_total is not None:
+            if name in checks:
+                total, verified_on = checks[name]
+                if total is None or total > BUDGET:
+                    continue
+                status = f"£{total:.2f} total for two nights"
+                note = f'<p class="stay-meta">Price and availability checked {check_date(verified_on)}.</p>'
+            elif url == CAMPSITE and camping_total is not None:
                 if camping_total > BUDGET and tariff_verified:
                     continue
-                formatted_date = checked.strftime("%d %B %Y").lstrip("0")
                 note = (
                     f'<p>Published tariff: <strong>£{camping_total:.2f} total for two nights</strong> '
                     'with a small tent and no vehicle.</p>'
-                    f'<p class="stay-meta">Tariff checked <time datetime="{checked.isoformat()}">{formatted_date}</time>. '
+                    f'<p class="stay-meta">Tariff checked {check_date(checked)}. '
                     f'<a href="{TARIFF}">2027 campsite tariff</a></p>'
                 )
             cards.append(
                 '          <li class="stay-card">\n'
                 f'            <h3>{escape(name)}</h3>\n'
                 f'            <p class="stay-meta">{escape(detail)}</p>\n'
+                f'            <p class="stay-status">{status}</p>\n'
                 + (f'            {note}\n' if note else "")
-                + f'            <p class="stay-status">{status}</p>\n'
-                f'            <a class="stay-book" href="{escape(url)}" '
+                + f'            <a class="stay-book" href="{escape(url)}" '
                 f'aria-label="{escape(action + " — " + name)}">{escape(action)}</a>\n'
                 '          </li>'
             )
@@ -162,7 +192,8 @@ def main():
     before, rest = page.split(START, 1)
     previous, after = rest.split(END, 1)
 
-    checked = datetime.now(timezone.utc).date()
+    today = datetime.now(timezone.utc).date()
+    checked = today
     try:
         camping_total = fetch_camping_tariff()
         tariff_verified = True
@@ -181,7 +212,8 @@ def main():
             camping_total = Decimal(last_tariff[1])
             checked = date.fromisoformat(last_tariff[2])
 
-    PAGE.write_text(before + START + render_listings(camping_total, checked, tariff_verified) + END + after)
+    listings = render_listings(camping_total, checked, tariff_verified, recent_checks(today))
+    PAGE.write_text(before + START + listings + END + after)
 
 
 if __name__ == "__main__":

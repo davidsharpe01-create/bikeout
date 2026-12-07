@@ -21,8 +21,47 @@ img.section-photo-crop{display:block;width:100%!important;height:auto!important;
 .poster-photo>img{object-position:47% center}
 .club-partners-three{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}.club-partners-three>.wp-block-themeisle-blocks-advanced-column{width:100%!important;flex-basis:auto!important}@media(max-width:600px){.club-partners-three{grid-template-columns:1fr}}
 .club-partners-second-row{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px}.club-partners-second-row>.wp-block-themeisle-blocks-advanced-column{width:100%!important;flex-basis:auto!important}@media(max-width:960px) and (min-width:601px){.club-partners-second-row{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.club-partners-second-row{grid-template-columns:1fr}}
-.club-partner-logo{width:150px;max-width:100%;aspect-ratio:1;display:grid!important;place-items:center;padding:8px;background:#fff}
-.club-partner-logo img{display:block;width:100%;height:auto}
-.goc-club-heading{color:#fff;font-size:20px;--text-align:center;text-align:center}
-@media(max-width:960px){.goc-club-heading{padding:0;margin-top:0;margin-bottom:25px}}
-@media(max-width:600px){.goc-club-heading{margin-bottom:10px;font-size:18px}}
+.club-partners-second-row > .wp-block-themeisle-blocks-advanced-column {
+  padding: 20px;
+  text-align: center;
+}
+.club-partners-second-row .wp-block-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 150px;
+  margin: 0 0 1em;
+}
+.club-partners-second-row .wp-block-image figure { margin: 0; }
+#wp-block-themeisle-blocks-advanced-columns-23f50b3d .club-partners-second-row h2 {
+  color: #fff;
+  font-size: 20px;
+  line-height: 1.3;
+  text-align: center;
+  margin: 0 0 20px;
+  padding: 0;
+}
+.club-partners-second-row .wp-block-buttons { justify-content: center; }
+.club-partners-second-row .club-partner-logo {
+  display: block;
+  width: 150px;
+  max-width: 100%;
+  aspect-ratio: 185 / 181;
+  overflow: hidden;
+}
+.club-partners-second-row .club-partner-logo img {
+  display: block;
+  /* Keep source pixels 0–184, before the wordmark begins. */
+  width: 276.76%;
+  max-width: none;
+  height: auto;
+}
+@media (min-width: 601px) {
+  #wp-block-themeisle-blocks-advanced-columns-23f50b3d .club-partners-second-row h2 { min-height: 2.6em; }
+}
+@media (max-width: 600px) {
+  #wp-block-themeisle-blocks-advanced-columns-23f50b3d .club-partners-second-row h2 {
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+}

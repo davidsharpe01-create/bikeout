@@ -46,11 +46,17 @@ img.section-photo-crop{display:block;width:100%!important;height:auto!important;
   display: block;
   width: 150px;
   max-width: 100%;
-  aspect-ratio: 185 / 181;
+  aspect-ratio: 1;
+  position: relative;
   overflow: hidden;
+  background: #fff;
 }
 .club-partners-second-row .club-partner-logo img {
   display: block;
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
   /* Keep source pixels 0–184, before the wordmark begins. */
   width: 276.76%;
   max-width: none;
